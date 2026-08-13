@@ -67,8 +67,9 @@ const server = http.createServer((req, res) => {
             message.push('Invalid `to` query parameter.');
         }
         if (message.length !== 0) {
-            res.statusCode = '400';
+            res.statusCode = 400;
             res.end(JSON.stringify({'status': 'error', 'message': message}));
+            return;
         }
         res.end(JSON.stringify({'status': 'ok', 'conversion': units.amount * to/from}));
     } else {
@@ -76,6 +77,11 @@ const server = http.createServer((req, res) => {
     }
 });
 server.on('clientError', (err, socket) => {
+    console.error(`Client error: ${err.message}`);
     socket.end('HTTP/1.1 400 Bad Request\r\n\r\n');
+});
+server.on('error', (err) => {
+    console.error(`Server error: ${err.message}`);
+    process.exitCode = 1;
 });
 server.listen(8000);
