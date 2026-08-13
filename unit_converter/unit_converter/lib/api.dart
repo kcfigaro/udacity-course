@@ -43,7 +43,7 @@ class Api {
     final uri = Uri.https(_url, '/$category');
     final jsonResponse = await _getJson(uri);
     if (jsonResponse == null || jsonResponse['units'] == null) {
-      print('Error retrieving units.');
+      print('Error retrieving units for category "$category" from $uri');
       return null;
     }
     return jsonResponse['units'];
@@ -58,10 +58,10 @@ class Api {
         {'amount': amount, 'from': fromUnit, 'to': toUnit});
     final jsonResponse = await _getJson(uri);
     if (jsonResponse == null || jsonResponse['status'] == null) {
-      print('Error retrieving conversion.');
+      print('Error retrieving conversion from $uri');
       return null;
     } else if (jsonResponse['status'] == 'error') {
-      print(jsonResponse['message']);
+      print('API error retrieving conversion: ${jsonResponse['message']}');
       return null;
     }
     return jsonResponse['conversion'].toDouble();
@@ -75,6 +75,7 @@ class Api {
       final httpRequest = await _httpClient.getUrl(uri);
       final httpResponse = await httpRequest.close();
       if (httpResponse.statusCode != HttpStatus.OK) {
+        print('Request to $uri failed with status ${httpResponse.statusCode}');
         return null;
       }
       // The response is sent as a Stream of bytes that we need to convert to a
@@ -82,8 +83,8 @@ class Api {
       final responseBody = await httpResponse.transform(utf8.decoder).join();
       // Finally, the string is parsed into a JSON object.
       return json.decode(responseBody);
-    } on Exception catch (e) {
-      print('$e');
+    } on Exception catch (e, stackTrace) {
+      print('Error fetching $uri: $e\n$stackTrace');
       return null;
     }
   }

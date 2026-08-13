@@ -105,7 +105,8 @@ class _CategoryRouteState extends State<CategoryRoute> {
         .loadString('assets/data/regular_units.json');
     final data = JsonDecoder().convert(await json);
     if (data is! Map) {
-      throw ('Data retrieved from API is not a Map');
+      throw FormatException(
+          'Data retrieved from assets/data/regular_units.json is not a Map');
     }
     var categoryIndex = 0;
     data.keys.forEach((key) {
@@ -145,8 +146,14 @@ class _CategoryRouteState extends State<CategoryRoute> {
     // remains in placeholder mode (disabled)
     if (jsonUnits != null) {
       final units = <Unit>[];
-      for (var unit in jsonUnits) {
-        units.add(Unit.fromJson(unit));
+      try {
+        for (var unit in jsonUnits) {
+          units.add(Unit.fromJson(unit));
+        }
+      } catch (e) {
+        // A malformed unit leaves this category in placeholder mode (disabled)
+        print('Error parsing units for ${apiCategory['name']}: $e');
+        return;
       }
       setState(() {
         _categories.removeLast();
