@@ -49,8 +49,11 @@ const server = http.createServer((req, res) => {
         const parsedUrl = url.parse(req.url, true);
         const units = parsedUrl.query;
         let message = [];
+        const amount = typeof units.amount === 'string' ? Number(units.amount) : NaN;
         if (units.amount == null) {
             message.push('Missing `amount` query parameter.');
+        } else if (!Number.isFinite(amount)) {
+            message.push('Invalid `amount` query parameter. It must be a number.');
         }
         if (units.from == null) {
             message.push('Missing `from` query parameter.');
@@ -67,10 +70,11 @@ const server = http.createServer((req, res) => {
             message.push('Invalid `to` query parameter.');
         }
         if (message.length !== 0) {
-            res.statusCode = '400';
+            res.statusCode = 400;
             res.end(JSON.stringify({'status': 'error', 'message': message}));
+            return;
         }
-        res.end(JSON.stringify({'status': 'ok', 'conversion': units.amount * to/from}));
+        res.end(JSON.stringify({'status': 'ok', 'conversion': amount * to/from}));
     } else {
         res.end('Welcome to the API for the Unit Converter!');
     }
