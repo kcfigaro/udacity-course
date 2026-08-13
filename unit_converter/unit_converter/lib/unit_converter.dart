@@ -158,22 +158,34 @@ class _UnitConverterState extends State<UnitConverter> {
     );
   }
 
-  void _updateFromConversion(dynamic unitName) {
+  /// Sets a new [Unit] via [setUnit], then updates the conversion output.
+  void _updateUnit(dynamic unitName, ValueChanged<Unit> setUnit) {
     setState(() {
-      _fromValue = _getUnit(unitName);
+      setUnit(_getUnit(unitName));
     });
     if (_inputValue != null) {
       _updateConversion();
     }
   }
 
+  void _updateFromConversion(dynamic unitName) {
+    _updateUnit(unitName, (Unit unit) => _fromValue = unit);
+  }
+
   void _updateToConversion(dynamic unitName) {
-    setState(() {
-      _toValue = _getUnit(unitName);
-    });
-    if (_inputValue != null) {
-      _updateConversion();
-    }
+    _updateUnit(unitName, (Unit unit) => _toValue = unit);
+  }
+
+  /// Creates the outlined [InputDecoration] shared by the input and output.
+  InputDecoration _createInputDecoration(String labelText, {String errorText}) {
+    return InputDecoration(
+      labelStyle: Theme.of(context).textTheme.display1,
+      errorText: errorText,
+      labelText: labelText,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(0.0),
+      ),
+    );
   }
 
   Widget _createDropdown(String currentValue, ValueChanged<dynamic> onChanged) {
@@ -253,13 +265,9 @@ class _UnitConverterState extends State<UnitConverter> {
           TextField(
             key: _inputKey,
             style: Theme.of(context).textTheme.display1,
-            decoration: InputDecoration(
-              labelStyle: Theme.of(context).textTheme.display1,
+            decoration: _createInputDecoration(
+              'Input',
               errorText: _showValidationError ? 'Invalid number entered' : null,
-              labelText: 'Input',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(0.0),
-              ),
             ),
             // Since we only want numerical input, we use a number keyboard. There
             // are also other keyboards for dates, emails, phone numbers, etc.
@@ -289,13 +297,7 @@ class _UnitConverterState extends State<UnitConverter> {
               _convertedValue,
               style: Theme.of(context).textTheme.display1,
             ),
-            decoration: InputDecoration(
-              labelText: 'Output',
-              labelStyle: Theme.of(context).textTheme.display1,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(0.0),
-              ),
-            ),
+            decoration: _createInputDecoration('Output'),
           ),
           _createDropdown(_toValue.name, _updateToConversion),
         ],

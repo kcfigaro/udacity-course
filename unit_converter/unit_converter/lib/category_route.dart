@@ -128,16 +128,21 @@ class _CategoryRouteState extends State<CategoryRoute> {
     });
   }
 
+  /// Builds the API-backed [Category] with the given [Unit]s.
+  Category _buildApiCategory(List<Unit> units) {
+    return Category(
+      name: apiCategory['name'],
+      units: units,
+      color: _baseColors.last,
+      iconLocation: _icons.last,
+    );
+  }
+
   /// Retrieves a [Category] and its [Unit]s from an API on the web
   Future<void> _retrieveApiCategory() async {
     // Add a placeholder while we fetch the Currency category using the API
     setState(() {
-      _categories.add(Category(
-        name: apiCategory['name'],
-        units: [],
-        color: _baseColors.last,
-        iconLocation: _icons.last,
-      ));
+      _categories.add(_buildApiCategory(<Unit>[]));
     });
     final api = Api();
     final jsonUnits = await api.getUnits(apiCategory['route']);
@@ -150,12 +155,7 @@ class _CategoryRouteState extends State<CategoryRoute> {
       }
       setState(() {
         _categories.removeLast();
-        _categories.add(Category(
-          name: apiCategory['name'],
-          units: units,
-          color: _baseColors.last,
-          iconLocation: _icons.last,
-        ));
+        _categories.add(_buildApiCategory(units));
       });
     }
   }
@@ -167,6 +167,17 @@ class _CategoryRouteState extends State<CategoryRoute> {
     });
   }
 
+  /// Builds a [CategoryTile], disabling taps while the API-backed [Category]
+  /// is still a placeholder without [Unit]s.
+  Widget _buildCategoryTile(Category category) {
+    return CategoryTile(
+      category: category,
+      onTap: category.name == apiCategory['name'] && category.units.isEmpty
+          ? null
+          : _onCategoryTap,
+    );
+  }
+
   /// Makes the correct number of rows for the list view, based on whether the
   /// device is portrait or landscape.
   ///
@@ -176,14 +187,7 @@ class _CategoryRouteState extends State<CategoryRoute> {
       if (orientation == Orientation.portrait) {
         return ListView.builder(
           itemBuilder: (BuildContext context, int index) {
-            var _category = _categories[index];
-            return CategoryTile(
-              category: _category,
-              onTap:
-              _category.name == apiCategory['name'] && _category.units.isEmpty
-                  ? null
-                  : _onCategoryTap,
-            );
+            return _buildCategoryTile(_categories[index]);
           },
           itemCount: _categories.length,
         );
@@ -191,12 +195,7 @@ class _CategoryRouteState extends State<CategoryRoute> {
         return GridView.count(
           crossAxisCount: 2,
           childAspectRatio: 3.0,
-          children: _categories.map((Category c) {
-            return CategoryTile(
-              category: c,
-              onTap: _onCategoryTap,
-            );
-          }).toList(),
+          children: _categories.map(_buildCategoryTile).toList(),
         );
       }
     });

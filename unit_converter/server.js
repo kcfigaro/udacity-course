@@ -49,22 +49,17 @@ const server = http.createServer((req, res) => {
         const parsedUrl = url.parse(req.url, true);
         const units = parsedUrl.query;
         let message = [];
-        if (units.amount == null) {
-            message.push('Missing `amount` query parameter.');
-        }
-        if (units.from == null) {
-            message.push('Missing `from` query parameter.');
-        }
-        if (units.to == null) {
-            message.push('Missing `to` query parameter.');
+        for (const param of ['amount', 'from', 'to']) {
+            if (units[param] == null) {
+                message.push('Missing `' + param + '` query parameter.');
+            }
         }
         const from = _getConversion(data, units.from);
         const to = _getConversion(data, units.to);
-        if (from == null) {
-            message.push('Invalid `from` query parameter.');
-        }
-        if (to == null) {
-            message.push('Invalid `to` query parameter.');
+        for (const [param, conversion] of [['from', from], ['to', to]]) {
+            if (conversion == null) {
+                message.push('Invalid `' + param + '` query parameter.');
+            }
         }
         if (message.length !== 0) {
             res.statusCode = '400';
